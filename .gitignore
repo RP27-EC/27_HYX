@@ -1,44 +1,28 @@
-# 编译生成的中间文件
+# Keil ????
 *.o
 *.d
 *.crf
-*.tra
 *.axf
 *.hex
 *.bin
 *.map
 *.lst
-*.lnp
-*.__i
-
-# Keil 工程临时文件
-*.uvgui.*
-*.uvopt
-*.uvproj.bak
+*.obj
 *.dep
-*.plg
-*.log
-*.bak
+*.lnp
+*.sct
 *.htm
+*.__i
 *.iex
-
-# 调试器相关文件
+*.build_log.htm
+*.uvguix.*
 JLinkLog.txt
 JLinkSettings.ini
-*.ini
-*.cdb
+# ??
+*.bak
+*.log
+.vscode/keil-assistant.log
 
-# 目录忽略（编译生成的中间文件夹）
-Objects/
-Listings/
-RTE/
-_build/
-Debug/
-Release/
-
-# 编辑器/IDE 临时文件
-*.swp
-*~
+# VS Code ???Keil Assistant ?? uv4.log.lock????????
 .vscode/
-.idea/
-*.uvguix.*
+*.log.lock

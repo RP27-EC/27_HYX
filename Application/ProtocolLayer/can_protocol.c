@@ -1,20 +1,24 @@
 #include "can_protocol.h"
 #include "communicate.h"
+#include "motor.h"
 
 /**
- *  @brief  CAN1 鎺ユ敹鏁版嵁
+ *  @brief  CAN1 接收数据
  */
 void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {
 	switch (rxId)
 	{
 		case 0x00B: L_Wheel.rx(&L_Wheel,rxBuf); break;
-		case 0x205: R_Fric.rx(&R_Fric,rxBuf);   break;
+		case 0x201: L_Fric.rx(&L_Fric,rxBuf);   break;
+		case 0x202: R_Fric.rx(&R_Fric,rxBuf);   break;
+		case 0x011: Pitch_Motor.rx(&Pitch_Motor,rxBuf); break;
+		case ID_DIAL: kt_motor[0].get_info(&kt_motor[0], rxBuf); break;
 		default: break;
 	}
 }
 /**
- *  @brief  CAN2 鎺ユ敹鏁版嵁
+ *  @brief  CAN2 接收数据
  */
 void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
 {

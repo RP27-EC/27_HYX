@@ -165,13 +165,20 @@ static float gyrox_, gyroy_, gyroz_;
 static float accx_, accy_, accz_;
 static float gyro[3], accel[3], temp;
 static int16_t imu_cnt = 0;
+static float imu_dt;
+static float yaw_int = 0.0f;   //陀螺直接积分得到的yaw(度):绕过EKF的yaw
+static uint32_t imu_tick_now, imu_tick_last;
 #if IMU_USE_EKF == 1
 // 采样时间
-static float imu_dt;
-static uint32_t imu_tick_now, imu_tick_last;
 #endif
 void imu_update(imu_sensor_t *imu_sen)
 {
+    /* 采样周期:micros() 的 TIM2 时基已核实(PSC=83/ARR=999 => 1MHz/1ms) */
+    imu_tick_now = micros();
+    if(imu_tick_last == 0) imu_tick_last = imu_tick_now - 1000;
+    imu_dt = (imu_tick_now - imu_tick_last) * 0.000001f;
+    imu_tick_last = imu_tick_now;
+    if(imu_dt > 0.1f || imu_dt <= 0.0f) imu_dt = 0.001f;   /* 异常值保护 */
 
     imu_info_t *imu_info = imu_sen->info;
 	
@@ -257,7 +264,7 @@ void imu_update(imu_sensor_t *imu_sen)
 			imu_dt = 0.001f;
 		}
     // 核心函数,EKF更新四元数
-    IMU_QuaternionEKF_Update(gyrox, gyroy, gyroz, accx, accy, accz, imu_dt);
+    IMU_QuaternionEKF_Update(gyrox_, gyroy_, gyroz_, accx_, accy_, accz_, imu_dt);
 
 		imu_info->base_info.yaw = QEKF_INS.Yaw;
     imu_info->base_info.pitch = QEKF_INS.Pitch;
@@ -281,6 +288,15 @@ void imu_update(imu_sensor_t *imu_sen)
 	
 	//yaw
 	imu_info->base_info.rate_yaw = gyroz_ / (double)0.017453;
+
+	/* yaw 改为直接用陀螺角速度积分:
+	   · rate_yaw 已用编码器验证正确(度/秒)
+	   · imu_dt 已用 TIM2 时基验证正确(秒)
+	   · EKF 的 Yaw 存在精确一半的偏差,原因待查,先绕过 */
+	yaw_int += imu_info->base_info.rate_yaw * imu_dt;
+	while(yaw_int >  180.0f) yaw_int -= 360.0f;
+	while(yaw_int < -180.0f) yaw_int += 360.0f;
+	imu_info->base_info.yaw = yaw_int;
 	imu_info->base_info.ave_rate_yaw = ave_fil_update(&imu_yaw_dif_speed_ave_filter, imu_info->base_info.rate_yaw, 3);
 	
 	imu_sen->work_state.offline_cnt = 0;

@@ -49,6 +49,8 @@ typedef struct Time_trigger_struct{
 #define sgn(x) (((x) > 0) ? 1 : ((x) < 0 ? -1 : 0))								  // 返回符号
 #define within_or_not(x, min, max) (x > max) ? Flase : ((x < min) ? Flase : True) // 在规定范围外返回0
 #define angle2rad(ANGLE) ((ANGLE) * ANGLE_TO_RAD)
+#define DEG2RAD (PI/180.0f)
+#define RAD2DEG (180.0f/PI)
 
 /* 斜坡函数 */
 int16_t RampInt(int16_t final, int16_t now, int16_t ramp);
@@ -59,5 +61,6 @@ float DeathZoom(float input, float center, float death);
 float Lowpass(float X_last, float X_new, float K);
 /* 半圈处理 */
 float motor_half_cycle(float angle, float max);
+float Wrap180(float angle);
 
 #endif

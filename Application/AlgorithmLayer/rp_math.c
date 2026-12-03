@@ -139,3 +139,10 @@ void Time_Trigger_inloop(Time_trigger_t *Time_trigger_struct)
 		*Time_trigger_struct->private_flag = Time_trigger_struct->flag_before_trigger;
 	}
 }
+
+float Wrap180(float angle)
+{
+    while(angle> 180.0f) angle-=360.0f;
+    while(angle<-180.0f) angle+=360.0f;
+    return angle;
+}

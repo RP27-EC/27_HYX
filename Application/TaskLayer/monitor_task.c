@@ -1,4 +1,4 @@
-/**
+﻿/**
  ******************************************************************************
  * @file    monitor_task.c
  * @brief   监控任务
@@ -16,6 +16,7 @@ void StartMonitorTask(void const *argument)
 	for (;;)
 	{
 		
+		DEVICE_Heart_Beat();
 		osDelay(1);
 	}
 }

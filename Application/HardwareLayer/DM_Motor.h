@@ -9,12 +9,12 @@
 #include "motor_def.h"
 #include "rp_math.h"
 #ifndef __HT_MOTOR_H
-/*ç”µæœºæŒ‡ä»¤é›†*/
+/*µç»úÖ¸Áî¼¯*/
 typedef enum Motor_MIT_Command_enum_e
 {
-	Enter_Motor_Mode,//ä½¿èƒ½ç”µæœºæ§åˆ¶(æŒ‡ç¤ºç¯å˜ç»¿)
-	Exit_Motor_Mode,//å¤±èƒ½ç”µæœºæ§åˆ¶(æŒ‡ç¤ºç¯å˜çº¢)
-	Zero_Position_Sensor,//è®¾å®šå½“å‰ç¼–ç è§’åº¦ä¸ºé›¶
+	Enter_Motor_Mode,//Ê¹ÄÜµç»ú¿ØÖÆ(Ö¸Ê¾µÆ±äÂÌ)
+	Exit_Motor_Mode,//Ê§ÄÜµç»ú¿ØÖÆ(Ö¸Ê¾µÆ±äºì)
+	Zero_Position_Sensor,//Éè¶¨µ±Ç°±àÂë½Ç¶ÈÎªÁã
 	
 }Motor_MIT_Command_e;
 #endif
@@ -33,72 +33,72 @@ typedef enum Motor_MIT_Command_enum_e
 #define C_MAX 10.0f
 
 
-/*ç”µæœºä½¿èƒ½çŠ¶æ€*/
+/*µç»úÊ¹ÄÜ×´Ì¬*/
 typedef enum Motor_HT_Work_state_enum_e
 {
-	Motor_Enable,//ç”µæœºå¯æ§
-	Motor_Unenable,//ç”µæœºä¸å¯æ§
-	Over_Voltage,//è¶…å‹
-	Lack_Voltage,//æ¬ å‹
-	Over_Current,//è¿‡æµ
-	MOS_OverTemp,//é©±åŠ¨æ¿MOSè¿‡æ¸©
-	Motor_OverTemp,//ç”µæœºè¿‡æ¸©
-	Commun_Loss,//é€šä¿¡ä¸¢å¤±
-	Unknow_Err,//æœªçŸ¥é”™è¯¯
+	Motor_Enable,//µç»ú¿É¿Ø
+	Motor_Unenable,//µç»ú²»¿É¿Ø
+	Over_Voltage,//³¬Ñ¹
+	Lack_Voltage,//Ç·Ñ¹
+	Over_Current,//¹ıÁ÷
+	MOS_OverTemp,//Çı¶¯°åMOS¹ıÎÂ
+	Motor_OverTemp,//µç»ú¹ıÎÂ
+	Commun_Loss,//Í¨ĞÅ¶ªÊ§
+	Unknow_Err,//Î´Öª´íÎó
 }Motor_DM_Work_state_e;
 
 
-/*ç”µæœºåˆå§‹åŒ–å‚æ•°*/
+/*µç»ú³õÊ¼»¯²ÎÊı*/
 typedef struct Motor_DM_Born_Info_struct_t
 {	
-    uint32_t stdId;//ç”µæœºæ§åˆ¶æŠ¥æ–‡ID
+    uint32_t stdId;//µç»ú¿ØÖÆ±¨ÎÄID
 
 
 #ifdef __STM32F4xx_HAL_H
-    CAN_HandleTypeDef *hcan;//canå£é€‰æ‹©
+    CAN_HandleTypeDef *hcan;//can¿ÚÑ¡Ôñ
 #endif
 	
 #ifdef STM32H7xx_HAL_H
-    FDCAN_HandleTypeDef *hcan;//canå£é€‰æ‹©
+    FDCAN_HandleTypeDef *hcan;//can¿ÚÑ¡Ôñ
 #endif
 	
-	  int8_t order_correction;//æ‰­çŸ©æ­£æ–¹å‘è§„å®š
+	  int8_t order_correction;//Å¤¾ØÕı·½Ïò¹æ¶¨
 }Motor_DM_Born_Info_t;
 
-/*æ¥æ”¶ç”µæœºæŠ¥æ–‡ä¿¡æ¯ç»“æ„ä½“*/
+/*½ÓÊÕµç»ú±¨ÎÄĞÅÏ¢½á¹¹Ìå*/
 typedef struct Motor_DM_Rx_Info_struct_t
 {
-	float speed;//ç”µæœºé€Ÿåº¦(å•ä½rad/s)
+	float speed;//µç»úËÙ¶È(µ¥Î»rad/s)
 	
-	float torque;//ç”µæœºè½¬çŸ©(å•ä½N.m)
+	float torque;//µç»ú×ª¾Ø(µ¥Î»N.m)
 	
 	float motor_angle_sum;
 
-  float motor_angle;//ç”µæœºå¼§åº¦åˆ¶ç»å¯¹è§’åº¦ï¼Œ-PI~PI
+  float motor_angle;//µç»ú»¡¶ÈÖÆ¾ø¶Ô½Ç¶È£¬-PI~PI
 
 	float motor_angle_last;
 	
-	uint8_t num;//å¤šç”µæœºå‘é€é¡ºåºå·
+	uint8_t num;//¶àµç»ú·¢ËÍË³ĞòºÅ
 }Motor_DM_Rx_Info_t;
 
-/*å‘é€ç”µæœºæŠ¥æ–‡ä¿¡æ¯ç»“æ„ä½“*/
+/*·¢ËÍµç»ú±¨ÎÄĞÅÏ¢½á¹¹Ìå*/
 typedef struct Motor_DM_Tx_Info_struct_t
 {
-	float torque;//éœ€è¦å‘é€çš„è½¬çŸ©(å•ä½N.m)
+	float torque;//ĞèÒª·¢ËÍµÄ×ª¾Ø(µ¥Î»N.m)
 	
-	float target_speed;//ç›®æ ‡é€Ÿåº¦(å•ä½rad/s)
+	float target_speed;//Ä¿±êËÙ¶È(µ¥Î»rad/s)
 	
-	float target_angle;//ç›®æ ‡è§’åº¦(å•ä½rad)
+	float target_angle;//Ä¿±ê½Ç¶È(µ¥Î»rad)
 	
-	float Kp;//ä½ç½®å¢ç›Š
+	float Kp;//Î»ÖÃÔöÒæ
 	
-	float Kd;//é€Ÿåº¦å¢ç›Š
+	float Kd;//ËÙ¶ÈÔöÒæ
 	
-	uint8_t single_tx_buff[8];//ä½¿ç”¨ç”µæœºå‘é€æ—¶çš„ä¸ªäººæ•°ç»„
+	uint8_t single_tx_buff[8];//Ê¹ÓÃµç»ú·¢ËÍÊ±µÄ¸öÈËÊı×é
 }Motor_DM_Tx_Info_t;
-/* é©±åŠ¨å‚è€ƒåŠ›çŸ© = (torque + Kp*err_angle + Kd*err_speed) */
+/* Çı¶¯²Î¿¼Á¦¾Ø = (torque + Kp*err_angle + Kd*err_speed) */
 
-/*ç”µæœºçŠ¶æ€ç»“æ„ä½“*/
+/*µç»ú×´Ì¬½á¹¹Ìå*/
 typedef struct Motor_DM_State_struct_t
 {
     uint32_t offline_cnt;
@@ -112,7 +112,7 @@ typedef struct Motor_DM_State_struct_t
 		Motor_DM_Work_state_e last_motor_state;
 }Motor_DM_State_t;
 
-/*å•ç”µæœºæ€»ç»“æ„ä½“*/
+/*µ¥µç»ú×Ü½á¹¹Ìå*/
 typedef struct Motor_DM_struct_t
 {
 	Motor_DM_Born_Info_t* born_info;
@@ -122,8 +122,6 @@ typedef struct Motor_DM_struct_t
 	Motor_DM_Tx_Info_t* tx_info;
 	
 	Motor_DM_State_t* state;
-
-
 	
 	void (*single_init)(struct Motor_DM_struct_t *motor);
 	
@@ -142,12 +140,12 @@ typedef struct Motor_DM_struct_t
 	void (*single_heart_beat)(struct Motor_DM_struct_t *motor);
 }Motor_DM_t;
 
-/*å¤šç”µæœºç»“æ„ä½“ï¼Œç”±äºä½¿ç”¨MITå•ç”µæœºæ§åˆ¶ï¼Œè¯¥ç»“æ„ä½“åªæ˜¯æŠŠå•ç”µæœºçš„ä¸€äº›é€šç”¨çš„åŠŸèƒ½æ•´åˆèµ·æ¥ï¼Œæ–¹ä¾¿æ§åˆ¶ï¼Œå¹¶ä¸æ˜¯çœŸæ­£çš„å¤šç”µæœºæ¨¡å¼*/
+/*¶àµç»ú½á¹¹Ìå£¬ÓÉÓÚÊ¹ÓÃMITµ¥µç»ú¿ØÖÆ£¬¸Ã½á¹¹ÌåÖ»ÊÇ°Ñµ¥µç»úµÄÒ»Ğ©Í¨ÓÃµÄ¹¦ÄÜÕûºÏÆğÀ´£¬·½±ã¿ØÖÆ£¬²¢²»ÊÇÕæÕıµÄ¶àµç»úÄ£Ê½*/
 typedef struct Motor_DM_Group_struct_t
 {
 	Motor_DM_t* motor[4];
 	
-	uint8_t motor_num;//å®é™…ç”µæœºæ•°é‡
+	uint8_t motor_num;//Êµ¼Êµç»úÊıÁ¿
 	
 	void (*group_set_torque)(struct Motor_DM_Group_struct_t *group);
 	

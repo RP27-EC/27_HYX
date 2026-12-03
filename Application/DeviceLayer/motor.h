@@ -10,21 +10,24 @@
 #include "motor_def.h"
 #include "drv_can.h"
 
-/*ç”µæœºå®šä¹‰æ­¥éª¤------------------------------------------------*/
-//å¦‚æœè¦å¢åˆ æ”¹RMç”µæœº
-//1.rm_motor_driveræ·»åŠ ç”µæœºIDã€CANç±»å‹ 
-//2.dev_rm_motor_list_eé‡ŒåŠ ç”µæœºåå­—
-//3.CAN1_rxDataHandlerï¼ŒCAN2_rxDataHandleré‡Œæ·»åŠ è·å–ç”µæœºä¿¡æ¯çš„å‡½æ•°
-//4.rm_motor_t rm_motor[]æ•°ç»„é‡ŒåŠ ç”µæœºæ€»ç»“æ„ä½“
-//5.å®šä¹‰pidç»“æ„ä½“ä»¥åŠåœ¨rm_motor_list_inité‡Œç”¨mo tor_pid_initåˆå§‹åŒ–pidç»“æ„ä½“
-//å¦‚æœè¦é©±åŠ¨ç”µæœºå°±åœ¨motor_outé‡Œèµ‹å€¼ï¼Œç”±CAN_Sendç»Ÿä¸€å‘é€
-/*ç”µæœºIDå®å®šä¹‰------------------------------------------------*/
-#define ID_GIMB_P 		0x206 //0x1FF  23
+/*µç»ú¶¨Òå²½Öè------------------------------------------------*/
+//Èç¹ûÒªÔöÉ¾¸ÄRMµç»ú
+//1.rm_motor_driverÌí¼Óµç»úID¡¢CANÀàĞÍ 
+//2.dev_rm_motor_list_eÀï¼Óµç»úÃû×Ö
+//3.CAN1_rxDataHandler£¬CAN2_rxDataHandlerÀïÌí¼Ó»ñÈ¡µç»úĞÅÏ¢µÄº¯Êı
+//4.rm_motor_t rm_motor[]Êı×éÀï¼Óµç»ú×Ü½á¹¹Ìå
+//5.¶¨Òåpid½á¹¹ÌåÒÔ¼°ÔÚrm_motor_list_initÀïÓÃmo tor_pid_init³õÊ¼»¯pid½á¹¹Ìå
+//Èç¹ûÒªÇı¶¯µç»ú¾ÍÔÚmotor_outÀï¸³Öµ£¬ÓÉCAN_SendÍ³Ò»·¢ËÍ
+/*µç»úIDºê¶¨Òå------------------------------------------------*/
+#define ID_GIMB_P 		0x206 
 #define ID_GIMB_YAW 	0x142
+#define ID_DIAL  		0x141 //²¦ÅÌ KT4005
 
 extern  KT_motor_t kt_motor[1];
 extern  Motor_HT_t L_Wheel;
 extern  Motor_DM_t Yaw_Motor;
+extern  Motor_DM_t Pitch_Motor;
+extern  Motor_RM_t L_Fric;
 extern  Motor_RM_t R_Fric;
 extern  Motor_RM_Group_t RM_Group;
 /* Exported functions --------------------------------------------------------*/

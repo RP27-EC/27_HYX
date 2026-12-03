@@ -83,3 +83,10 @@ float DeathZoom(float input, float center, float death)
 		return center;
 	return input;
 }
+
+float Wrap180(float angle)
+{
+    while(angle> 180.0f) angle-=360.0f;
+    while(angle<-180.0f) angle+=360.0f;
+    return angle;
+}

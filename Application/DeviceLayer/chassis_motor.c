@@ -2,7 +2,7 @@
 #include "RM_Motor.h"
 /*航向电机组*/
 /*-----------------------右前航向电机-------------------------*/
-Motor_RM_Born_Info_t R_F_Wheel_Born ={
+Motor_RM_Born_Info_t R_F_Wheel_Born = {
 	.order_correction = 0,
 	
 	.rxId = 0,
@@ -16,7 +16,7 @@ Motor_RM_Born_Info_t R_F_Wheel_Born ={
 };
 Motor_RM_Rx_Info_t R_F_Wheel_Rxinfo;
 
-pid_ctrl_t R_F_Wheel_Ctrlspeed = 
+pid_ctrl_t R_F_Wheel_Ctrlspeed =
 {
 	.kp = 6.f,//
 	.ki = 0.f,
@@ -25,7 +25,7 @@ pid_ctrl_t R_F_Wheel_Ctrlspeed =
 	.integral_max = 6000.f,
 	.out_max = 10000.f,//
 };
-Motor_RM_Ctrl_Info_t R_F_Wheel_Ctrl ={
+Motor_RM_Ctrl_Info_t R_F_Wheel_Ctrl = {
 	.Speed_Input_Flag = 0,
 	.Angle_Input_Flag = 0,
 	.speed_ctrl = &R_F_Wheel_Ctrlspeed,
@@ -50,7 +50,7 @@ Motor_RM_t R_F_Wheel = {
 	
 };
 /*-----------------------右后航向电机-------------------------*/
-Motor_RM_Born_Info_t R_B_Wheel_Born ={
+Motor_RM_Born_Info_t R_B_Wheel_Born = {
 	.order_correction = 0,
 	
 	.rxId = 1,
@@ -64,7 +64,7 @@ Motor_RM_Born_Info_t R_B_Wheel_Born ={
 };
 Motor_RM_Rx_Info_t R_B_Wheel_Rxinfo;
 
-pid_ctrl_t R_B_Wheel_Ctrlspeed = 
+pid_ctrl_t R_B_Wheel_Ctrlspeed =
 {
 	.kp = 6.f,//
 	.ki = 0.f,
@@ -73,7 +73,7 @@ pid_ctrl_t R_B_Wheel_Ctrlspeed =
 	.integral_max = 6000.f,
 	.out_max = 10000.f,//
 };
-Motor_RM_Ctrl_Info_t R_B_Wheel_Ctrl ={
+Motor_RM_Ctrl_Info_t R_B_Wheel_Ctrl = {
 	.Speed_Input_Flag = 0,
 	.Angle_Input_Flag = 0,
 	.speed_ctrl = &R_B_Wheel_Ctrlspeed,
@@ -98,7 +98,7 @@ Motor_RM_t R_B_Wheel = {
 	
 };
 /*-----------------------左前航向电机-------------------------*/
-Motor_RM_Born_Info_t L_F_Wheel_Born ={
+Motor_RM_Born_Info_t L_F_Wheel_Born = {
 	.order_correction = 0,
 	
 	.rxId = 2,
@@ -112,7 +112,7 @@ Motor_RM_Born_Info_t L_F_Wheel_Born ={
 };
 Motor_RM_Rx_Info_t L_F_Wheel_Rxinfo;
 
-pid_ctrl_t L_F_Wheel_Ctrlspeed = 
+pid_ctrl_t L_F_Wheel_Ctrlspeed =
 {
 	.kp = 6.f,//
 	.ki = 0.f,
@@ -121,7 +121,7 @@ pid_ctrl_t L_F_Wheel_Ctrlspeed =
 	.integral_max = 6000.f,
 	.out_max = 10000.f,//
 };
-Motor_RM_Ctrl_Info_t L_F_Wheel_Ctrl ={
+Motor_RM_Ctrl_Info_t L_F_Wheel_Ctrl = {
 	.Speed_Input_Flag = 0,
 	.Angle_Input_Flag = 0,
 	.speed_ctrl = &L_F_Wheel_Ctrlspeed,
@@ -146,7 +146,7 @@ Motor_RM_t L_F_Wheel = {
 	
 };
 /*-----------------------左后航向电机-------------------------*/
-Motor_RM_Born_Info_t L_B_Wheel_Born ={
+Motor_RM_Born_Info_t L_B_Wheel_Born = {
 	.order_correction = 0,
 	
 	.rxId = 3,
@@ -160,7 +160,7 @@ Motor_RM_Born_Info_t L_B_Wheel_Born ={
 };
 Motor_RM_Rx_Info_t L_B_Wheel_Rxinfo;
 
-pid_ctrl_t L_B_Wheel_Ctrlspeed = 
+pid_ctrl_t L_B_Wheel_Ctrlspeed =
 {
 	.kp = 6.f,//
 	.ki = 0.f,
@@ -169,7 +169,7 @@ pid_ctrl_t L_B_Wheel_Ctrlspeed =
 	.integral_max = 6000.f,
 	.out_max = 10000.f,//
 };
-Motor_RM_Ctrl_Info_t L_B_Wheel_Ctrl ={
+Motor_RM_Ctrl_Info_t L_B_Wheel_Ctrl = {
 	.Speed_Input_Flag = 0,
 	.Angle_Input_Flag = 0,
 	.speed_ctrl = &L_B_Wheel_Ctrlspeed,

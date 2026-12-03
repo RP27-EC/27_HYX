@@ -57,9 +57,9 @@ static void Chassis_Slope_Update(Chassis_Posture_t* My_Chassis_Posture, float ya
 {
 	//求底盘在世界系下的z轴坐标
 	float z_world[3];
-	z_world[0] = arm_sin_f32(yaw)*arm_sin_f32(roll) + arm_cos_f32(yaw)*arm_sin_f32(pitch)*arm_cos_f32(roll);
-	z_world[1] = -arm_cos_f32(yaw)*arm_sin_f32(roll) + arm_sin_f32(yaw)*arm_sin_f32(pitch)*arm_cos_f32(roll);
-	z_world[2] = arm_cos_f32(pitch)*arm_cos_f32(roll);
+	z_world[0] = arm_sin_f32(yaw) * arm_sin_f32(roll) + arm_cos_f32(yaw) * arm_sin_f32(pitch) * arm_cos_f32(roll);
+	z_world[1] = -arm_cos_f32(yaw) * arm_sin_f32(roll) + arm_sin_f32(yaw) * arm_sin_f32(pitch) * arm_cos_f32(roll);
+	z_world[2] = arm_cos_f32(pitch) * arm_cos_f32(roll);
 	
 	//求斜坡的pitch角
 	float temp;

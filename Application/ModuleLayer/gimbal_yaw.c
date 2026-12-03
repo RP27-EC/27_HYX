@@ -5,89 +5,251 @@
 								   
 Gimbal_Yaw_t Gimbal_Yaw;           
 								   
-static float gyro_tar_deg=0.0f;    //é™€èºä»ªæ¨¡å¼ç›®æ ‡è§’(åº¦) 
-static uint8_t up_step_last=0;     //ä¸Šä¸€æ¬¡çš„æ‹¨è½®ä¸Šæ‹¨çŠ¶æ€
-static uint8_t u_turn_hold=0;      //æ‰å¤´è¿›è¡Œæ ‡è¯†->é˜²è‡ªåŠ¨åŒç¨³æ€ç¿»å›
-static uint16_t u_turn_tick=0;	   //æ‰å¤´è¶…æ—¶è®¡æ•°
-
 static void Yaw_Mec_Target_Config(void);
 static void Yaw_Gyro_Target_Config(void);
+static void Yaw_Pitch_Ctrl(Gimbal_Yaw_t *Gimbal_Yaw);
+static void Yaw_Knob_Ctrl(Gimbal_Yaw_t *Gimbal_Yaw);
+static void Uturn_Start(void);
 static void Gimbal_Yaw_Update(Gimbal_Yaw_t *Gimbal_Yaw);
 
 void Gimbal_Yaw_Init(Gimbal_Yaw_t *Gimbal_Yaw)
 {
-    Gimbal_Yaw->update=Gimbal_Yaw_Update;
-	Gimbal_Yaw->mode=YAW_MEC;
-    Gimbal_Yaw->posi=YAW_FRONT;
-    gyro_tar_deg=0.0f;
-    Yaw_Mec_Target_Config();
+    Gimbal_Yaw->update = Gimbal_Yaw_Update;
+	Gimbal_Yaw->mode = YAW_SLEEP;
+    Gimbal_Yaw->posi = YAW_FRONT;
+    Gimbal_Yaw->tar.gyro_tar = 0.0f;
+	
 }
 
 static void Yaw_Mec_Target_Config(void)
 {
-    float err;
-    if(Gimbal_Yaw.posi==YAW_BACK)
-        err= YAW_BACK_RAD-Board_Rx.yaw_mec;
-    else
-        err=YAW_FRONT_RAD-Board_Rx.yaw_mec;
-    while(err> PI) err-=2*PI;
-    while(err<-PI) err+=2*PI;
-    if(fabsf(err)>YAW_FLIP_RAD)
-        Gimbal_Yaw.posi=(Gimbal_Yaw.posi==YAW_BACK)?YAW_FRONT:YAW_BACK;
-    Gimbal_Yaw.target_rad=(Gimbal_Yaw.posi==YAW_BACK)?YAW_BACK_RAD:YAW_FRONT_RAD;
+    float m = Board_Rx.yaw_mec;
+
+    //Ñ¡Àëµ±Ç°»úĞµ½Ç×î½üµÄÎÈ¶¨Î»ÖÃ
+    float df = fabsf(Wrap180((m - YAW_FRONT_RAD) * RAD2DEG));
+    float db = fabsf(Wrap180((m - YAW_BACK_RAD) * RAD2DEG));
+
+	//10¶ÈÖÍ»··ÀÁÙ½ç¶¶¶¯
+    if(db + 10.0f < df)
+    {
+        Gimbal_Yaw.posi = YAW_BACK;
+    }
+    else if(df + 10.0f < db) Gimbal_Yaw.posi = YAW_FRONT;
+    Gimbal_Yaw.target_rad = (Gimbal_Yaw.posi == YAW_BACK)?YAW_BACK_RAD:YAW_FRONT_RAD;
 }
 
 static void Yaw_Gyro_Target_Config(void)
 {
-    float stick=rc_sensor.info->ch0/RC_MAX;
-	stick=DeathZoom(stick,0.0f,0.1f);
-    gyro_tar_deg+=-stick*GYRO_YAW_SENS*CTRL_DT;
-    while(gyro_tar_deg> 180.0f) gyro_tar_deg-=360.0f;
-    while(gyro_tar_deg<-180.0f) gyro_tar_deg+=360.0f;
-    Gimbal_Yaw.target_rad=gyro_tar_deg*PI/180.0f;
+    float stick = RC_RIGH_CH_LR_VALUE / RC_MAX;
+	stick = DeathZoom(stick,0.0f,0.1f);
+
+    //µôÍ·×´Ì¬ËøÒ¡¸Ë»ı·Ö
+    if(!Gimbal_Yaw.uturn.gyro_on)
+    {
+        Gimbal_Yaw.tar.gyro_tar += -stick * GYRO_YAW_SENS * CTRL_DT;
+    }
+    Gimbal_Yaw.tar.gyro_tar = Wrap180(Gimbal_Yaw.tar.gyro_tar);
+    Gimbal_Yaw.target_rad = Wrap180(Gimbal_Yaw.tar.gyro_tar - (Board_Rx.yaw_imu * RAD2DEG - Board_Rx.yaw_mec * RAD2DEG)) * DEG2RAD;
+}
+
+static void Uturn_Start(void)
+{
+	//·ÀÏÂ´ÎÉÏ¿ØµôÍ·ÏìÓ¦
+	if(Gimbal_Yaw.mode == YAW_SLEEP)
+	{
+	    return;
+	}
+    if(Gimbal_Yaw.uturn.gyro_on)
+    {
+        return;
+    }
+    Gimbal_Yaw.uturn.world_tar = Wrap180(Board_Rx.yaw_imu * RAD2DEG + 180.0f);                                
+    Gimbal_Yaw.tar.gyro_tar = Wrap180(Gimbal_Yaw.tar.gyro_tar + 180.0f);
+    Gimbal_Yaw.uturn.gyro_tick = 0;
+    Gimbal_Yaw.uturn.gyro_on = 1;
+}
+
+static void Yaw_Pitch_Ctrl(Gimbal_Yaw_t *Gimbal_Yaw)
+{
+	static uint8_t pitch_mec_was = 0xFF;
+	if(Gimbal_Yaw->mode == YAW_MEC && pitch_mec_was != YAW_MEC)
+	{
+		if(pitch_mec_was == YAW_GYRO)
+		{
+		    Gimbal_Yaw->tar.pitch_mec = Board_Rx.pitch_mec * RAD2DEG;
+		}
+		else
+			Gimbal_Yaw->tar.pitch_mec = 0.0f;
+	}
+
+	//ÓÃÇĞÈëµÄ»úĞµ½ÇÀ´ËãÍÓÂİÒÇµÄÊÀ½çÄ¿±ê½Ç·¶Î§
+	if(Gimbal_Yaw->mode == YAW_GYRO && pitch_mec_was != YAW_GYRO)
+	{
+		Gimbal_Yaw->tar.pitch_entry = Board_Rx.pitch_mec * RAD2DEG;
+		Gimbal_Yaw->tar.pitch_imu = 0.0f;
+	}
+	pitch_mec_was = Gimbal_Yaw->mode;
+
+    //ÓÒÒ¡¸ËÉÏÏÂÓ³Éä
+	if(Gimbal_Yaw->mode != YAW_SLEEP)
+	{
+		float stp = RC_RIGH_CH_UD_VALUE / RC_MAX;
+		stp = DeathZoom(stp,0.0f,0.06f);
+		if(Gimbal_Yaw->mode == YAW_MEC)
+		{
+			Gimbal_Yaw->tar.pitch_mec += stp * PITCH_TAR_SENS * CTRL_DT;
+			if(Gimbal_Yaw->tar.pitch_mec > PITCH_TAR_MAX_DEG)
+			{
+			    Gimbal_Yaw->tar.pitch_mec = PITCH_TAR_MAX_DEG;
+			}
+			if(Gimbal_Yaw->tar.pitch_mec < PITCH_TAR_MIN_DEG)
+			{
+			    Gimbal_Yaw->tar.pitch_mec = PITCH_TAR_MIN_DEG;
+			}
+			Board_Tx.pitch_mec_tar = Gimbal_Yaw->tar.pitch_mec * DEG2RAD;
+		}
+		else
+		{
+			//Ã»µ½½ç»òÍù»Ø×ß²Å»ı·Ö
+			float imu_max = PITCH_TAR_MAX_DEG - Gimbal_Yaw->tar.pitch_entry;
+			float imu_min = PITCH_TAR_MIN_DEG - Gimbal_Yaw->tar.pitch_entry;
+			if((Gimbal_Yaw->tar.pitch_imu < imu_max || stp < 0) && (Gimbal_Yaw->tar.pitch_imu > imu_min || stp > 0))
+			{
+			    Gimbal_Yaw->tar.pitch_imu += stp * PITCH_TAR_SENS * CTRL_DT;
+			}
+			if(Gimbal_Yaw->tar.pitch_imu > imu_max)
+			{
+			    Gimbal_Yaw->tar.pitch_imu = imu_max;
+			}
+			if(Gimbal_Yaw->tar.pitch_imu < imu_min)
+			{
+			    Gimbal_Yaw->tar.pitch_imu = imu_min;
+			}
+			Board_Tx.pitch_mec_tar = (Gimbal_Yaw->tar.pitch_entry + Gimbal_Yaw->tar.pitch_imu) * DEG2RAD;
+		}
+	}
+}
+
+//×ó²¦ÂÖ¿ØÖÆÓ³Éä
+static void Yaw_Knob_Ctrl(Gimbal_Yaw_t *Gimbal_Yaw)
+{
+	//ÉÏÍÆ±ßÑØ->µôÍ·(³ıĞ¡ÍÓÂİ)
+	if(rc_sensor.info->thumbwheel.step[RC_TB_UP] != Gimbal_Yaw->knob.up_last[0] || 
+	   rc_sensor.info->thumbwheel.step[RC_TB_MU] != Gimbal_Yaw->knob.up_last[1])
+    {
+        Gimbal_Yaw->knob.up_last[0] = rc_sensor.info->thumbwheel.step[RC_TB_UP];
+        Gimbal_Yaw->knob.up_last[1] = rc_sensor.info->thumbwheel.step[RC_TB_MU];
+
+        if(Gimbal_Yaw->mode == YAW_MEC)
+        {
+            if(!Gimbal_Yaw->uturn.mec_hold)
+            {
+                Gimbal_Yaw->posi = (Gimbal_Yaw->posi == YAW_BACK) ? YAW_FRONT : YAW_BACK;
+                Gimbal_Yaw->uturn.mec_hold = 1;
+                Gimbal_Yaw->uturn.mec_tick = 0;
+            }
+        }
+        else if(Gimbal_Yaw->mode == YAW_GYRO && RC_SW2_VALUE != RC_SW_DOWN)
+        {
+            Uturn_Start();
+        }
+    }
+
+    //ÏÂ²¦±ßÑØ¼ì²â
+    if(rc_sensor.info->thumbwheel.step[RC_TB_DN] != Gimbal_Yaw->knob.dn_last[0] || 
+       rc_sensor.info->thumbwheel.step[RC_TB_MD] != Gimbal_Yaw->knob.dn_last[1])
+    {
+        Gimbal_Yaw->knob.dn_last[0] = rc_sensor.info->thumbwheel.step[RC_TB_DN];
+        Gimbal_Yaw->knob.dn_last[1] = rc_sensor.info->thumbwheel.step[RC_TB_MD];
+
+        if(RC_SW1_VALUE == RC_SW_MID)
+        {
+            Gimbal_Yaw->knob.fire_cnt++;
+        }
+    }
 }
 
 static void Gimbal_Yaw_Update(Gimbal_Yaw_t *Gimbal_Yaw)
 {
-    if(rc_sensor.errno==DEV_ID_ERR||
-	   rc_sensor.work_state==DEV_OFFLINE||
-	   RC_SW1_VALUE==RC_SW_UP||Board_Rx.heartbeat>100)
-         Gimbal_Yaw->mode=YAW_SLEEP;
-    else if(RC_SW2_VALUE==RC_SW_UP)		//å³æ‹¨ä¸Šä½->æœºæ¢°
-         Gimbal_Yaw->mode=YAW_MEC;      //    ä¸­ä½->é™€èºä»ª 
-    else Gimbal_Yaw->mode=YAW_GYRO;     //    ä¸‹ä½->å°é™€èº 
-	//æœºæ¢°æ¨¡å¼æ‹¨è½®ä¸Šæ‹¨å®ç°æ‰å¤´
-	if(rc_sensor.info->thumbwheel.step[RC_TB_UP]!=up_step_last)
+    if(!Board_Rx_Seen ||
+	   rc_sensor.errno == DEV_ID_ERR || 
+	   rc_sensor.work_state == DEV_OFFLINE || 
+	   Board_Rx.heartbeat > 100)
+         Gimbal_Yaw->mode = YAW_SLEEP;
+    else if(RC_SW2_VALUE == RC_SW_UP)	   //ÉÏÎ»->»úĞµ
+         Gimbal_Yaw->mode = YAW_MEC;       //ÖĞÎ»->ÍÓÂİÒÇ 
+    else Gimbal_Yaw->mode = YAW_GYRO;      //ÏÂÎ»->Ğ¡ÍÓÂİ 
+
+	//¹Ø¿ØÇå»ı·Ö²¢ÖÃÁã±êÊ¶Î»
+	if(Gimbal_Yaw->mode == YAW_SLEEP)
+	{
+		Gimbal_Yaw->tar.gyro_tar = 0.0f;
+		Gimbal_Yaw->tar.pitch_mec = 0.0f;
+		Gimbal_Yaw->tar.pitch_imu = 0.0f;
+		Gimbal_Yaw->uturn.gyro_on = 0;
+		Gimbal_Yaw->uturn.mec_hold = 0;
+		Gimbal_Yaw->uturn.mec_tick = 0;
+		Gimbal_Yaw->uturn.gyro_tick = 0;
+		Chassis_FollowReset();
+	}
+	static uint8_t yaw_gyro_was = 0xFF;
+
+	//ÍÓÂİ<->»úĞµ Pitch Î»ÖÃ±£³Ö
+	if(Gimbal_Yaw->mode == YAW_GYRO && yaw_gyro_was != YAW_GYRO)
+	{
+	    Gimbal_Yaw->tar.gyro_tar = Wrap180(Board_Rx.yaw_imu * RAD2DEG);
+	}
+	yaw_gyro_was = Gimbal_Yaw->mode;
+
+	Yaw_Pitch_Ctrl(Gimbal_Yaw);
+	//¹Ø¿Ø->¿ª¿Øºó0.1sÄÚ³ÖĞøÍ¬²½²¦ÂÖ±ßÑØ
+	static uint8_t  yaw_mode_was   = 0xFF;
+	static uint16_t knob_sync_tick = 0;
+	if(yaw_mode_was == YAW_SLEEP && Gimbal_Yaw->mode != YAW_SLEEP)
+	{
+		knob_sync_tick = 100;
+	}
+	if(knob_sync_tick > 0)
+	{
+		knob_sync_tick--;
+		Gimbal_Yaw->knob.up_last[0] = rc_sensor.info->thumbwheel.step[RC_TB_UP];
+		Gimbal_Yaw->knob.up_last[1] = rc_sensor.info->thumbwheel.step[RC_TB_MU];
+		Gimbal_Yaw->knob.dn_last[0] = rc_sensor.info->thumbwheel.step[RC_TB_DN];
+		Gimbal_Yaw->knob.dn_last[1] = rc_sensor.info->thumbwheel.step[RC_TB_MD];
+	}
+	yaw_mode_was = Gimbal_Yaw->mode;
+
+	Yaw_Knob_Ctrl(Gimbal_Yaw);
+    if(Gimbal_Yaw->mode != YAW_MEC)
     {
-        up_step_last=rc_sensor.info->thumbwheel.step[RC_TB_UP];
-        if(Gimbal_Yaw->mode==YAW_MEC)
-        {
-            Gimbal_Yaw->posi=(Gimbal_Yaw->posi==YAW_BACK)?YAW_FRONT:YAW_BACK;
-            u_turn_hold=1;
-            u_turn_tick=0;
-        }
+        Gimbal_Yaw->uturn.mec_hold = 0;
     }
-    if(Gimbal_Yaw->mode!=YAW_MEC) u_turn_hold=0;   
-	switch (Gimbal_Yaw->mode)
+	switch(Gimbal_Yaw->mode)
 	{
 		case YAW_SLEEP:
-			Gimbal_Yaw->target_rad=Board_Rx.yaw_mec;
-		    Gimbal_Yaw->posi=YAW_FRONT;
+			Gimbal_Yaw->target_rad = Board_Rx.yaw_mec;
 			break;
 		case YAW_MEC:
-			if(u_turn_hold)
+			if(Gimbal_Yaw->uturn.mec_hold)
 			{
-				Gimbal_Yaw->target_rad=
-				(Gimbal_Yaw->posi==YAW_BACK)?YAW_BACK_RAD:YAW_FRONT_RAD;
+				Gimbal_Yaw->target_rad = 
+				(Gimbal_Yaw->posi == YAW_BACK) ? YAW_BACK_RAD : YAW_FRONT_RAD;
 				{
-					float u_err=Gimbal_Yaw->target_rad-Board_Rx.yaw_mec;
-					while(u_err> PI) u_err-=2*PI;
-					while(u_err<-PI) u_err+=2*PI;
-					//æ‰å¤´æˆåŠŸ->è¿›è¡Œæ ‡è¯†ä½ç½®é›¶
-					if(fabsf(u_err)<3.0f*PI/180.0f) u_turn_hold=0;
+					float u_err = Gimbal_Yaw->target_rad - Board_Rx.yaw_mec;
+					while(u_err > PI) u_err -= 2 * PI;
+					while(u_err < -PI) u_err += 2 * PI;
+
+					//µôÍ·³É¹¦->±êÊ¶Î»ÖÃÁã
+					if(fabsf(u_err) < 3.0f * DEG2RAD)
+					{
+					    Gimbal_Yaw->uturn.mec_hold = 0;
+					}
 				}
-				//è¿‡2ç§’æ‰å¤´å¤±è´¥->æ”¾å¼ƒ
-				if(++u_turn_tick>2000) u_turn_hold=0;               
+				//¹ı2ÃëµôÍ·Ê§°Ü->·ÅÆú
+				if(++Gimbal_Yaw->uturn.mec_tick > 2000)
+				{
+				    Gimbal_Yaw->uturn.mec_hold = 0;
+				}
 			}
 			else
 			{
@@ -96,14 +258,37 @@ static void Gimbal_Yaw_Update(Gimbal_Yaw_t *Gimbal_Yaw)
 			break;
 		case YAW_GYRO:
 			Yaw_Gyro_Target_Config();
-			Gimbal_Yaw->posi=YAW_FRONT;
 			break;
 		default:
 			break;
 	}
-	Board_Rx.heartbeat++;
-    Board_Tx.gimbal_mode=(uint8_t)Gimbal_Yaw->mode;
-    Board_Tx.rc_online=(rc_sensor.errno==NONE_ERR)?1:0;
-    Board_Tx.yaw_mec_tar=Gimbal_Yaw->target_rad;
+
+    //»»Í·×´Ì¬ÅĞ¶¨
+    if(Gimbal_Yaw->uturn.gyro_on)
+    {
+        float err = Board_Rx.yaw_imu * RAD2DEG - Gimbal_Yaw->uturn.world_tar;
+        err = Wrap180(err);
+        if(fabsf(err) <= 3.0f)
+        {
+            Gimbal_Yaw->uturn.gyro_on = 0;
+        }
+        //¹ı2ÃëµôÍ·Ê§°Ü->·ÅÆú
+        if(++Gimbal_Yaw->uturn.gyro_tick > 2000)
+        {
+            Gimbal_Yaw->uturn.gyro_on = 0;
+        }
+    }
+    if(Gimbal_Yaw->mode != YAW_GYRO)
+    {
+        Gimbal_Yaw->uturn.gyro_on = 0;
+    }
+    Board_Rx.heartbeat++;
+    Board_Tx.gimbal_mode = (uint8_t)Gimbal_Yaw->mode;
+    Board_Tx.rc_online = ((rc_sensor.errno == NONE_ERR) &&
+                       (rc_sensor.work_state == DEV_ONLINE)) ? 1 : 0;
+	Board_Tx.rc_sw1 = (uint8_t)RC_SW1_VALUE;
+	Board_Tx.rc_wheel = rc_sensor.info->thumbwheel.value;
+	Board_Tx.wheel_fire_cnt = Gimbal_Yaw->knob.fire_cnt;
+    Board_Tx.yaw_mec_tar = Gimbal_Yaw->target_rad;
     Board_Send_To_C();
 }

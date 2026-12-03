@@ -38,7 +38,8 @@ typedef enum jugde_logical_e    //逻辑判断
 #define one(x)					((x)>0? (1):(-1))
 #define sgn(x) 					(((x)>0)?1:((x)<0?-1:0))
 #define within_or_not(x, min, max)     (x>max)?Flase:((x<min)?Flase:True)  //在规定范围外返回0
-
+#define RAD2DEG 				(180.0f/PI)
+#define DEG2RAD 				(PI/180.0f)
 #define angle2rad(ANGLE)         ((ANGLE) * ANGLE_TO_RAD)
 
 
@@ -49,6 +50,7 @@ float RampFloat(float final, float now, float ramp);
 float DeathZoom(float input, float center, float death);
 /* 低通滤波 */
 float Lowpass(float X_last, float X_new, float K);
+float Wrap180(float angle);
 
 #endif
 

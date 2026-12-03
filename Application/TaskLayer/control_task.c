@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file    control_task.c
-  * @brief   ��������,����������̨�ͷ������
+  * @brief   锟斤拷锟斤拷锟斤拷锟斤拷,锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷台锟酵凤拷锟斤拷锟斤拷锟?
   ******************************************************************************
   */
 #include "control_task.h"
@@ -17,7 +17,7 @@ void StartCtrlTask(void const * argument)
 	for(;;)
 	{
 		Gimbal_Yaw.update(&Gimbal_Yaw);
-		Chassis_ctrl();
+		Chassis_Ctrl();
 		osDelay(1);
 	}
 }

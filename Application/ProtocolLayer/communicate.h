@@ -9,20 +9,25 @@
 #define ID_BOARD_RX2 0xC2
 
 typedef struct {
-    uint8_t gimbal_mode;  // 0->æœºæ¢° 1->é™€èº 2->ç¡çœ 
-    uint8_t rc_online;    // é¥æ§å™¨çŠ¶æ€
-    float yaw_mec_tar;    // æœºæ¢°æ¨¡å¼ç›®æ ‡è§’(rad)
-    float pitch_mec_tar;  // Pitch ç›®æ ‡è§’(rad)
+    uint8_t gimbal_mode;     // 0->»úĞµ 1->ÍÓÂİ 2->Ë¯Ãß
+    uint8_t rc_online;       // Ò£¿ØÆ÷×´Ì¬
+    uint8_t rc_sw1;          // ×ó²¦¸Ë×´Ì¬(1ÉÏ 3ÖĞ 2ÏÂ)
+    int16_t rc_wheel;        // ×ó²¦ÂÖÖµ(-660~660)
+    uint8_t wheel_fire_cnt;  // ²¦ÂÖÉÏÍÆÀÛ¼Æ´ÎÊı(¸øÉÏ°å×ö·¢µ¯)
+    float yaw_mec_tar;       // »úĞµÄ£Ê½Ä¿±ê(rad)
+    float pitch_mec_tar;     // Pitch Ä¿±ê(rad)
 }Board_Tx_t;
 
 typedef struct {
-    float yaw_mec;        // äº‘å°ç”µæœºç›¸å¯¹è§’åº¦(rad)
-    float yaw_imu;        // IMU ç»å¯¹èˆªå‘è§’(rad)
+    float yaw_mec;           // ÔÆÌ¨µç»úÏà¶Ô½Ç¶È(rad)
+    float yaw_imu;           // IMU ¾ø¶Ôº½Ïò½Ç(rad)
+    float pitch_mec;         // Pitch »úĞµ½Ç
 	uint16_t heartbeat;
 } Board_Rx_t;
 
 extern Board_Tx_t Board_Tx;
 extern Board_Rx_t Board_Rx;
+extern uint8_t Board_Rx_Seen;
 
 void Board_Send_To_C(void);
 void Board_Rx_01(uint8_t *rxbuf);

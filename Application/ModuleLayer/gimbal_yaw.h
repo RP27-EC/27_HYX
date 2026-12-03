@@ -3,8 +3,11 @@
 
 #include "communicate.h"
 
-#define YAW_FRONT_RAD  (-22.316185f*PI/180.0f)  //ç”µæ± ä»“è§’åº¦
-#define YAW_BACK_RAD   (157.683815f*PI/180.0f)
+#define YAW_FRONT_RAD      (-22.316185f * DEG2RAD)
+#define YAW_BACK_RAD       (157.683815f * DEG2RAD)
+#define PITCH_TAR_SENS     100.0f
+#define PITCH_TAR_MAX_DEG  28.0f
+#define PITCH_TAR_MIN_DEG  -8.0f
 
 typedef enum {
     YAW_MEC,
@@ -17,11 +20,42 @@ typedef enum{
 	YAW_BACK,
 }Posi_e;
 
-typedef struct Gimbal_Yaw_struct_t{
+// Ä¿±ê½Ç
+typedef struct
+{
+    float gyro_tar;        //ÍÓÂİÊÀ½ç½ÇÄ¿±ê
+    float pitch_mec;       //»úĞµµµ Pitch Ïà¶Ô½ÇÄ¿±ê
+    float pitch_imu;       //ÍÓÂİµµ Pitch ÊÀ½ç½ÇÆ«ÒÆ
+    float pitch_entry;     //½øÈëÍÓÂİÊ±µÄ»úĞµ½Ç
+} Gimbal_Tar_t;
+
+// ×ó²¦ÂÖ¼ÇÂ¼
+typedef struct
+{
+    uint8_t up_last[2];    //ÉÏÍÆ±ßÑØ¼ÇÂ¼
+    uint8_t dn_last[2];    //ÏÂ²¦±ßÑØ¼ÇÂ¼
+    uint8_t fire_cnt;      //·¢µ¯¼ÆÊı(·¢»ØÏÂ°å)
+} Gimbal_Knob_t;
+
+// µôÍ·×´Ì¬»ú
+typedef struct
+{
+    uint8_t  mec_hold;     //»úĞµµôÍ·½øĞĞÖĞ
+    uint8_t  gyro_on;      //ÍÓÂİ»»Í·½øĞĞÖĞ
+    uint16_t mec_tick;     //»úĞµµôÍ·¼ÆÊ±
+    uint16_t gyro_tick;    //ÍÓÂİ»»Í·¼ÆÊ±
+    float    world_tar;    //»»Í·Ä¿±êÊÀ½ç½Ç
+} Gimbal_Uturn_t;
+
+typedef struct Gimbal_Yaw_struct_t
+{
     Yaw_Mode_e mode;
-	Posi_e posi;
-    float target_rad;
-	void (*update)(struct Gimbal_Yaw_struct_t *Gimbal_Yaw);
+    Posi_e     posi;
+    float      target_rad;
+    void (*update)(struct Gimbal_Yaw_struct_t *Gimbal_Yaw);
+    Gimbal_Tar_t   tar;
+    Gimbal_Knob_t  knob;
+    Gimbal_Uturn_t uturn;
 } Gimbal_Yaw_t;
 
 extern Gimbal_Yaw_t Gimbal_Yaw;
